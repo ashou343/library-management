@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { User } from '../../core/user.model';
 import { AuthService } from '../../core/service/auth';
 
-@// Définition du composant Angular
+// Définition du composant Angular
 @Component({
   selector: 'app-me', // balise HTML pour utiliser ce composant
   imports: [],
