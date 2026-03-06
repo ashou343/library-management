@@ -5,22 +5,22 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { User } from '../../core/user.model';
 
 @Component({
-  selector: 'app-categories',
-  imports: [CommonModule],
+  selector: 'app-categories', // balise HTML pour utiliser ce composant
+  imports: [CommonModule],    // module Angular importé
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
 export class Categories implements OnInit {
 
   constructor(private adminService: AdminService, private authService: AuthService, private cd: ChangeDetectorRef) { }
-  user: User | null = null
+  user: User | null = null // utilisateur connecté
 
-  categories: any[] = []
+  categories: any[] = [] // liste des emprunts
 
   logout(){
     this.authService.logout();
   }
-
+// navigation vers différentes pages admin
   goToHomeAdmin = "admin";
   goToCategoryPage = "admin/categories"
   goToUsersPage = "admin/users"
@@ -33,9 +33,9 @@ export class Categories implements OnInit {
       this.cd.detectChanges()
     })
   }
-
+// initialisation du composant
   ngOnInit(){
-    this.user = this.authService.getUser()
-    this.getCategories();
+    this.user = this.authService.getUser() // récupérer l'utilisateur connecté
+    this.getCategories(); // charger la liste des catégories
   }
-}
+  }
