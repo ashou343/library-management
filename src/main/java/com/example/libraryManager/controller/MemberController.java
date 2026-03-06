@@ -9,6 +9,10 @@ import com.example.libraryManager.model.Borrow;
 import com.example.libraryManager.model.Category;
 import com.example.libraryManager.model.User;
 import com.example.libraryManager.service.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -21,6 +25,7 @@ import java.util.stream.Collectors;
  * Controleur pour la gestion des membres
  */
 @RestController
+@Tag(name = "Membres", description = "API de gestion de la bibliothèque pour les Membres")
 @RequestMapping("/api/members")
 public class MemberController {
 
@@ -53,6 +58,12 @@ public class MemberController {
      * @param authentication Gestionnaire d'authentification
      * @return ResponseEntity
      */
+    @Operation(summary = "Récupérer le membre connecté",
+            description = "Retourne les informations du membre")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Membre trouvé"),
+            @ApiResponse(responseCode = "401", description = "membre non authentifié")
+    })
     @GetMapping("/me")
     public ResponseEntity<UserDto> getCurrentUser(Authentication authentication){
         User user = (User) authentication.getPrincipal();
@@ -66,6 +77,7 @@ public class MemberController {
      * afficher tous les livres
      * @return ResponseEntity
      */
+    @Operation(summary = "Récupérer les livres")
     @GetMapping("/books")
     public ResponseEntity<List<BookDto>> getAllBooks(){
         return ResponseEntity.status(HttpStatus.OK).body(bookService.getAllBooks().stream().map(Book::toDto).collect(Collectors.toList()));
@@ -76,6 +88,7 @@ public class MemberController {
      * @param title String
      * @return ResponseEntity
      */
+    @Operation(summary = "afficher un livre par son titre")
     @GetMapping("/books/title/{title}")
     public ResponseEntity<List<BookDto>> getBooksByTitle(@PathVariable String title){
         return ResponseEntity.status(HttpStatus.OK).body(bookService.searchBooksByTitle(title).stream().map(Book::toDto).collect(Collectors.toList()));
@@ -86,6 +99,7 @@ public class MemberController {
      * @param author String
      * @return ResponseEntity
      */
+    @Operation(summary = "Récupérer les livres par no, de l'auteur")
     @GetMapping("/books/author/{author}")
     public ResponseEntity<List<BookDto>> getBooksByAuthor(@PathVariable String author){
         return ResponseEntity.status(HttpStatus.OK).body(bookService.searchBooksByAuthor(author).stream().map(Book::toDto).collect(Collectors.toList()));
@@ -96,6 +110,7 @@ public class MemberController {
      * @param categoryId Long
      * @return ResponseEntity
      */
+    @Operation(summary = "afficher les livres par cat")
     @GetMapping("/books/category/{categoryId}")
     public ResponseEntity<List<BookDto>> getBooksByCategory(@PathVariable Long categoryId){
         Category category = categoryService.getCategoryById(categoryId).orElse(null);
@@ -113,6 +128,7 @@ public class MemberController {
      * afficher les categories
      * @return ResponseEntity
      */
+    @Operation(summary = "afficher l'ensemble des catégories")
     @GetMapping("/categories")
     public ResponseEntity<List<CategoryDto>> getAllCategories(){
         return ResponseEntity.status(HttpStatus.OK).body(categoryService.getAllCategories().stream().map(
@@ -128,6 +144,7 @@ public class MemberController {
      * @param userId Long
      * @return ResponseEntity
      */
+    @Operation(summary = "emprunter un livre par un utilisateur")
     @PostMapping("/books/borrowBook/{userId}/{bookId}")
     public ResponseEntity<BorrowDto> borrowBook(@PathVariable Long bookId, @PathVariable Long userId){
         User user = userService.findUserById(userId);
@@ -143,6 +160,7 @@ public class MemberController {
      * @param borrowId Long
      * @return ResponseEntity
      */
+    @Operation(summary = "retourner un livre")
     @PostMapping("/books/return/{borrowId}")
     public ResponseEntity<BorrowDto>  returnBook(@PathVariable Long borrowId){
         Borrow borrow = returnService.returnBook(borrowId);
@@ -155,6 +173,7 @@ public class MemberController {
      * @param days Integer
      * @return ResponseEntity
      */
+    @Operation(summary = "prolonger les emprunts")
     @PostMapping("/books/borrow/book/addTime/{borrowId}/{days}")
     public ResponseEntity<BorrowDto> addTimeToBorrow(@PathVariable Long borrowId, @PathVariable Integer days){
         return ResponseEntity.status(HttpStatus.CREATED).body(returnService.addTimeToBorrow(borrowId, days).toDto());

@@ -5,6 +5,8 @@ import com.example.libraryManager.dto.UserDto;
 import com.example.libraryManager.model.User;
 import com.example.libraryManager.role.Role;
 import com.example.libraryManager.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -19,7 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Gestion des pages accecibles a tous
  */
+
 @RestController
+@Tag(name = "Authentification", description = "API publique : inscription et connexion")
 @RequestMapping("/api/auth")
 public class PublicController {
 
@@ -44,6 +48,7 @@ public class PublicController {
      * @param userDto UserDto
      * @return ResponseEntity
      */
+    @Operation(summary = "enregistrer un membre")
     @PostMapping("/register")
     public ResponseEntity<UserDto> register(@RequestBody UserDto userDto){
         User user = new User();
@@ -61,6 +66,7 @@ public class PublicController {
      * @param loginRequest LoginRequest(DTO)
      * @return ResponseEntity
      */
+    @Operation(summary = "connecter un utilisateur")
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest){
         Authentication authentication = authenticationManager.authenticate(

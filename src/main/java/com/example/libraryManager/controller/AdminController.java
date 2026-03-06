@@ -9,6 +9,10 @@ import com.example.libraryManager.model.Borrow;
 import com.example.libraryManager.model.Category;
 import com.example.libraryManager.model.User;
 import com.example.libraryManager.service.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -22,6 +26,7 @@ import java.util.stream.Collectors;
  * Controlleur pour la gestion de l'adminstration
  */
 @RestController
+@Tag(name = "Administration", description = "API de gestion de la bibliothèque pour les administrateurs")
 @RequestMapping("/api/admin")
 public class AdminController {
 
@@ -56,6 +61,12 @@ public class AdminController {
      * @param authentication gestionnaire d'authentification
      * @return ResponseEntity
      */
+    @Operation(summary = "Récupérer l'utilisateur connecté",
+            description = "Retourne les informations de l'utilisateur actuellement authentifié")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Utilisateur trouvé"),
+            @ApiResponse(responseCode = "401", description = "Utilisateur non authentifié")
+    })
     @GetMapping("/me")
     public ResponseEntity<UserDto> getCurrentUser(Authentication authentication){
         User user = (User) authentication.getPrincipal();
@@ -69,6 +80,9 @@ public class AdminController {
      * Affichage de l'ensemble des utilisateurs(admin+membre)
      * @return ResponseEntity
      */
+    @Operation(summary = "Lister tous les utilisateurs",
+            description = "Retourne la liste de tous les utilisateurs (admins et membres)")
+    @ApiResponse(responseCode = "200", description = "Liste récupérée avec succès")
     @GetMapping("/users")
     public ResponseEntity<List<UserDto>> getAllUser(){
         return ResponseEntity.status(HttpStatus.OK).body(userService.getAllUser().stream().map(User::toDto).collect(Collectors.toList()));
@@ -79,6 +93,12 @@ public class AdminController {
      * @param id Long
      * @return ResponseEntity
      */
+    @Operation(summary = "Supprimer un utilisateur",
+            description = "Supprime un utilisateur en fonction de son ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Utilisateur supprimé"),
+            @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
+    })
     @DeleteMapping("/users/{id}")
     public ResponseEntity<List<String>> deleteUser(@PathVariable Long id){
         if(userService.deleteUser(id)){
@@ -92,6 +112,7 @@ public class AdminController {
      * @param id Long
      * @return ResponseEntity
      */
+    @Operation(summary = "Lister l'utilisateurs= dont l'id est pris en paramètre")
     @GetMapping("/users/{id}")
     public ResponseEntity<UserDto> getUserInformation(@PathVariable Long id){
         if (userService.findUserById(id) != null){
@@ -104,6 +125,7 @@ public class AdminController {
      * affcihe le nombre d'utilisateurs
      * @return ResponseEntity
      */
+
     @GetMapping("/users/count")
     public ResponseEntity<Long> getUsersCount(){
         return ResponseEntity.status(HttpStatus.OK).body(userService.getUsersCount());
@@ -127,6 +149,7 @@ public class AdminController {
      * @param categoryDto CategoryDto
      * @return ResponseEntity
      */
+    @Operation(summary = "enregistrer une categorie")
     @PostMapping("/categories")
     public ResponseEntity<CategoryDto> saveCategory(@RequestBody CategoryDto categoryDto){
         Category category = new Category();
@@ -140,6 +163,7 @@ public class AdminController {
      * @param categoryDto CategoryDto
      * @return ResponseEntity
      */
+    @Operation(summary = "mettre a jour une categorie")
     @PutMapping("/categories/{id}")
     public ResponseEntity<CategoryDto> updateCategory(@PathVariable Long id, @RequestBody CategoryDto categoryDto){
         Category newCategory = new Category();
@@ -175,6 +199,9 @@ public class AdminController {
      * recuperer tous les livres
      * @return ResponseEntity
      */
+    @Operation(summary = "Lister tous les livres",
+            description = "Retourne tous les livres enregistrés dans la bibliothèque")
+    @ApiResponse(responseCode = "200", description = "Liste des livres récupérée")
     @GetMapping("/books")
     public ResponseEntity<List<BookDto>> getAllBooks(){
         return ResponseEntity.status(HttpStatus.OK).body(bookService.getAllBooks().stream().map(Book::toDto).collect(Collectors.toList()));
@@ -185,6 +212,7 @@ public class AdminController {
      * @param bookDto BookDto
      * @return ResponseEntity
      */
+    @Operation(summary = "enregistrer un livre")
     @PostMapping("/books")
     public ResponseEntity<BookDto> saveBook(@RequestBody BookDto bookDto){
         Category category = categoryService.getCategoryById(bookDto.getCategoryId()).orElse(null);
@@ -206,6 +234,7 @@ public class AdminController {
      * @param id Long
      * @return ResponseEntity
      */
+    @Operation(summary = "recuperer les information d'un livre")
     @GetMapping("/books/{id}")
     public ResponseEntity<BookDto> getBookInformation(@PathVariable Long id){
         return ResponseEntity.status(HttpStatus.OK).body(bookService.getBookInformation(id).toDto());
@@ -217,6 +246,7 @@ public class AdminController {
      * @param bookDto BookDto
      * @return ResponseEntity
      */
+    @Operation(summary = "mettre a jour un livre")
     @PutMapping("/books/{id}")
     public ResponseEntity<BookDto> updateBook(@PathVariable Long id, @RequestBody BookDto bookDto){
         Category category = categoryService.getCategoryById(bookDto.getCategoryId()).orElse(null);
@@ -237,6 +267,7 @@ public class AdminController {
      * recuperer le nombre de livre en base
      * @return ResponseEntity
      */
+    @Operation(summary = "recuperer le nombre de livre en base")
     @GetMapping("/books/count")
     public ResponseEntity<Long> getBooksCount(){
         return ResponseEntity.status(HttpStatus.OK).body(bookService.getBooksCount());
@@ -247,6 +278,7 @@ public class AdminController {
      * @param id Long
      * @return ResponseEntity
      */
+    @Operation(summary = "supprimer un livre par son id")
     @DeleteMapping("/books/{id}")
     public ResponseEntity<List<String>> deleteBook(@PathVariable Long id){
         if(bookService.deleteBooK(id)){
@@ -261,6 +293,7 @@ public class AdminController {
      * recuperer le total d'emprunt
      * @return ResponseEntity
      */
+    @Operation(summary = "retourner le total d'emprunt")
     @GetMapping("/emprunts/count")
     public ResponseEntity<Long> getBorrowCount(){
         return ResponseEntity.status(HttpStatus.OK).body(borrowService.getBorrowCount());
@@ -270,6 +303,7 @@ public class AdminController {
      * retourne la liste des emprunts
      * @return ResponseEntity
      */
+    @Operation(summary = "retourne la liste des emprunts")
     @GetMapping("/emprunts/")
     public ResponseEntity<List<BorrowDto>> getAllBorrows(){
         return ResponseEntity.status(HttpStatus.OK).body(borrowService.getAllBorrows().stream().map(Borrow::toDto).collect(Collectors.toList()));
@@ -281,6 +315,7 @@ public class AdminController {
      * retourne le total de retours
      * @return ResponseEntity
      */
+    @Operation(summary = "retourne le total de retours")
     @GetMapping("/returns/count")
     public ResponseEntity<Long> getReturnsCount(){
         return ResponseEntity.status(HttpStatus.OK).body(returnService.getReturnsCount());
@@ -290,6 +325,7 @@ public class AdminController {
      * affiche tous les retours
      * @return ResponseEntity
      */
+    @Operation(summary = "affiche tous les retours")
     @GetMapping("/returns/")
     public ResponseEntity<List<BorrowDto>> getAllReturns(){
         return ResponseEntity.status(HttpStatus.OK).body(returnService.getAllReturns().stream().map(Borrow::toDto).collect(Collectors.toList()));
